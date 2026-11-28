@@ -59,13 +59,14 @@ module.exports = async function() {
         8: 'https://canvas.nd.edu/courses/143676/assignments/510103'
       }[num] || '',
       previewBase: {
-        1: 'https://williamtheisen.com/nd-cse-30124-homeworks/homeworks/homework01/homework01',
-        2: 'https://williamtheisen.com/nd-cse-30124-homeworks/homeworks/homework02/homework02',
-        3: 'https://williamtheisen.com/nd-cse-30124-homeworks/homeworks/homework03/homework03',
-        4: 'https://williamtheisen.com/nd-cse-30124-homeworks/homeworks/homework04/homework04',
-        6: 'https://williamtheisen.com/nd-cse-30124-homeworks/homeworks/homework06/homework06',
-        7: 'https://williamtheisen.com/nd-cse-30124-homeworks/homeworks/homework07/homework07',
-        8: 'https://williamtheisen.com/nd-cse-30124-homeworks/homeworks/homework08/homework08'
+        1: 'https://wtheisen.github.io/nd-cse-30124-homeworks/homeworks/homework01/homework01',
+        2: 'https://wtheisen.github.io/nd-cse-30124-homeworks/homeworks/homework02/homework02',
+        3: 'https://wtheisen.github.io/nd-cse-30124-homeworks/homeworks/homework03/homework03',
+        4: 'https://wtheisen.github.io/nd-cse-30124-homeworks/homeworks/homework04/homework04',
+        6: 'https://wtheisen.github.io/nd-cse-30124-homeworks/homeworks/homework06/homework06',
+        7: 'https://wtheisen.github.io/nd-cse-30124-homeworks/homeworks/homework07/homework07',
+        8: 'https://wtheisen.github.io/nd-cse-30124-homeworks/homeworks/homework08/homework08',
+        9: 'https://wtheisen.github.io/nd-cse-30124-homeworks/homeworks/homework09/homework09'
       }[num] || ''
     });
   }
