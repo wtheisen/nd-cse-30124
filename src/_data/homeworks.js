@@ -56,7 +56,8 @@ module.exports = async function() {
         4: 'https://canvas.nd.edu/courses/143676/assignments/478057',
         6: 'https://canvas.nd.edu/courses/143676/assignments/508377',
         7: 'https://canvas.nd.edu/courses/143676/assignments/508897',
-        8: 'https://canvas.nd.edu/courses/143676/assignments/510103'
+        8: 'https://canvas.nd.edu/courses/143676/assignments/510103',
+        9: 'https://canvas.nd.edu/courses/143676/assignments/511238'
       }[num] || '',
       previewBase: {
         1: 'https://wtheisen.github.io/nd-cse-30124-homeworks/homeworks/homework01/homework01',
