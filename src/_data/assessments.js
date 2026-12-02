@@ -35,6 +35,8 @@ module.exports = async function() {
             : driveFile ? `https://drive.google.com/file/d/${driveFile[1]}/preview`
             : slides ? `https://docs.google.com/presentation/d/${slides[1]}/embed?start=false&loop=false` : '',
           solutionsLink: byName.get(`${title.toLowerCase()} solutions`)?.link || '',
+          // a workbook's black-and-white printing copy: the assignment row named "Workbook NN (Black & White)"
+          monoLink: isWorkbook ? byName.get(`${title.toLowerCase()} (black & white)`)?.link || '' : '',
           relatedSlug: `${isPractice || isWorkbook ? 'exam' : 'practice_packet'}_${number}`,
           submissionLink: isPractice && number === '01'
             ? 'https://canvas.nd.edu/courses/143676/assignments/478064' : ''

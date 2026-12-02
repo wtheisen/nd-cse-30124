@@ -22,7 +22,9 @@ navigation:
 <div class="alert alert-success">
   {% if assessment.copyLink %}<a href="{{ assessment.copyLink }}">Make a copy of {{ assessment.title }}</a>{% else %}<a href="{{ assessment.link }}">Open {{ assessment.title }}</a>{% endif %}
   {% if assessment.pdfLink %} &middot; <a href="{{ assessment.pdfLink }}">Download a PDF to print</a>{% endif %}
+  {% if assessment.monoLink %} &middot; <a href="{{ assessment.monoLink }}">Open the black-and-white version</a>{% endif %}
 </div>
+{% if assessment.monoLink %}<p>Printing on a black-and-white printer? The <a href="{{ assessment.monoLink }}">black-and-white version</a> has the same pages with the colours replaced by outlines, dashes and underlines, so nothing is lost in gray.</p>{% endif %}
 <p>The workbook is letter-sized: print it, or annotate the PDF on a tablet. Each chapter has the lecture slides with blanks to fill in, the practice packet questions next to the topics they test, and a matching exercise at the end.</p>
 {% else %}
 <p class="text-muted">The workbook has not been posted yet.</p>
