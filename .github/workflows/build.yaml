@@ -43,6 +43,22 @@ jobs:
       - name: Build site with 11ty
         run: npm run build
 
+      # Notebook images (explanation plates, figures) live in the homeworks repo; serve them from
+      # this site at /imgs/ so notebooks can link https://30124.williamtheisen.com/imgs/...
+      - name: Check out homework images
+        uses: actions/checkout@v4
+        with:
+          repository: wtheisen/nd-cse-30124-homeworks
+          path: _homeworks
+          sparse-checkout: imgs
+          sparse-checkout-cone-mode: true
+
+      - name: Copy homework images into the site
+        run: |
+          rm -rf docs/imgs
+          cp -R _homeworks/imgs docs/imgs
+          test -s docs/imgs/homework10/plates/plate_01-1a_attention_context.png
+
       - name: Verify build output
         run: bash scripts/verify_build.sh docs
 
