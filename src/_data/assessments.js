@@ -38,8 +38,9 @@ module.exports = async function() {
           // a workbook's black-and-white printing copy: the assignment row named "Workbook NN (Black & White)"
           monoLink: isWorkbook ? byName.get(`${title.toLowerCase()} (black & white)`)?.link || '' : '',
           relatedSlug: `${isPractice || isWorkbook ? 'exam' : 'practice_packet'}_${number}`,
-          submissionLink: isPractice && number === '01'
-            ? 'https://canvas.nd.edu/courses/143676/assignments/478064' : ''
+          submissionLink: isPractice
+            ? ({ '01': 'https://canvas.nd.edu/courses/143676/assignments/478064',
+                 '02': 'https://canvas.nd.edu/courses/143676/assignments/478065' })[number] || '' : ''
         });
       }
     }
