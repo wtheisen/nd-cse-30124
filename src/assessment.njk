@@ -25,7 +25,7 @@ navigation:
   {% if assessment.monoLink %} &middot; <a href="{{ assessment.monoLink }}">Open the black-and-white version</a>{% endif %}
 </div>
 {% if assessment.monoLink %}<p>Printing on a black-and-white printer? The <a href="{{ assessment.monoLink }}">black-and-white version</a> has the same pages with the colours replaced by outlines, dashes and underlines, so nothing is lost in gray.</p>{% endif %}
-<p>The workbook is letter-sized: print it, or annotate the PDF on a tablet. Each chapter has the lecture slides with blanks to fill in, the practice packet questions next to the topics they test, and a matching exercise at the end.</p>
+<p>The workbook is letter-sized: print it, or annotate the PDF on a tablet. Each chapter has the lecture slides with blanks to fill in, the {% if assessment.hasPractice %}practice packet{% else %}review{% endif %} questions next to the topics they test, and a matching exercise at the end.</p>
 {% else %}
 <p class="text-muted">The workbook has not been posted yet.</p>
 {% endif %}
@@ -42,7 +42,7 @@ navigation:
 </div>
 {% endif %}
 
-<p><a href="practice_packet_{{ assessment.number }}.html">Practice Packet {{ assessment.number }}</a> &middot; <a href="exam_{{ assessment.number }}.html">Exam {{ assessment.number }}</a> &middot; <a href="index.html#schedule">Back to the course schedule</a></p>
+<p>{% if assessment.hasPractice %}<a href="practice_packet_{{ assessment.number }}.html">Practice Packet {{ assessment.number }}</a> &middot; {% endif %}{% if assessment.hasExam %}<a href="exam_{{ assessment.number }}.html">Exam {{ assessment.number }}</a> &middot; {% endif %}<a href="index.html#schedule">Back to the course schedule</a></p>
 {% else %}
 <p class="lead">{% if assessment.isPractice %}Prepare for Exam {{ assessment.number }} with the practice packet below.{% else %}Exam materials and solutions will be available here after the exam.{% endif %}</p>
 <p><strong>Scheduled date:</strong> {{ assessment.date }}. See Canvas for submission deadlines.</p>
@@ -91,5 +91,5 @@ navigation:
 <p class="text-muted">Solutions have not been posted yet.</p>
 {% endif %}
 
-<p><a href="{{ assessment.relatedSlug }}.html">{% if assessment.isPractice %}Exam{% else %}Practice Packet{% endif %} {{ assessment.number }}</a> &middot; <a href="index.html#schedule">Back to the course schedule</a></p>
+<p>{% if assessment.relatedSlug %}<a href="{{ assessment.relatedSlug }}.html">{% if assessment.isPractice %}Exam{% elif assessment.hasPractice %}Practice Packet{% else %}Workbook{% endif %} {{ assessment.number }}</a> &middot; {% endif %}<a href="index.html#schedule">Back to the course schedule</a></p>
 {% endif %}

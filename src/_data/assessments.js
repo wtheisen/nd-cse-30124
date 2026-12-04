@@ -46,6 +46,13 @@ module.exports = async function() {
   }
   for (const page of pages.values()) {
     page.hasWorkbook = page.isPractice && pages.has(`workbook_${page.number}`);
+    // a unit may have only a workbook (no practice packet); never link to a page that isn't built
+    page.hasPractice = pages.has(`practice_packet_${page.number}`);
+    page.hasExam = pages.has(`exam_${page.number}`);
+    if ((page.isPractice || page.isWorkbook) && !page.hasExam) page.relatedSlug = '';
+    if (!page.isPractice && !page.isWorkbook && !page.hasPractice) {
+      page.relatedSlug = pages.has(`workbook_${page.number}`) ? `workbook_${page.number}` : '';
+    }
   }
   return [...pages.values()];
 };
