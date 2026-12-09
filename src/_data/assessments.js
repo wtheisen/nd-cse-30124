@@ -37,6 +37,8 @@ module.exports = async function() {
           solutionsLink: byName.get(`${title.toLowerCase()} solutions`)?.link || '',
           // a workbook's black-and-white printing copy: the assignment row named "Workbook NN (Black & White)"
           monoLink: isWorkbook ? byName.get(`${title.toLowerCase()} (black & white)`)?.link || '' : '',
+          // its answer key: the row named "Workbook NN (Answer Key)"
+          keyLink: isWorkbook ? byName.get(`${title.toLowerCase()} (answer key)`)?.link || '' : '',
           relatedSlug: `${isPractice || isWorkbook ? 'exam' : 'practice_packet'}_${number}`,
           submissionLink: isPractice
             ? ({ '01': 'https://canvas.nd.edu/courses/143676/assignments/478064',
