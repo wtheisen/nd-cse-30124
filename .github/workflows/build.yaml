@@ -12,7 +12,11 @@ on:
         required: false
         default: manual
   schedule:
-    - cron: '43 */6 * * *'  # Low-frequency, staggered fallback rebuild
+    # Sheet publisher: every 10 minutes, fetch the published sheets (and the homeworks repo's
+    # imgs/ commit) and rebuild only if they changed. Needs no token or Apps Script; sheet edits
+    # reach the site within about 10-15 minutes (Google's published CSVs can lag a few minutes,
+    # and GitHub may start scheduled runs late).
+    - cron: '3-59/10 * * * *'
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
@@ -20,32 +24,66 @@ permissions:
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment
+# One deployment at a time; queue rather than cancel, so a scheduled check never cancels a deploy in progress
 concurrency:
   group: "pages"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      sheets_hash: ${{ steps.sheets.outputs.hash }}
+      deploy: ${{ steps.mark.outputs.deploy }}
     steps:
       - uses: actions/checkout@v7
 
+      # The fingerprint covers everything the site pulls in at build time: the published sheets
+      # and the homework images, so a new plate in nd-cse-30124-homeworks/imgs also redeploys.
+      - name: Fingerprint the published sheets and homework images
+        id: sheets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          hash=$({
+            jq -r '.csv_urls[]' config.json | while read -r url; do
+              curl -fsSL --retry 3 --retry-delay 5 "$url" || echo "FETCH-FAILED $url"
+            done
+            gh api 'repos/wtheisen/nd-cse-30124-homeworks/commits?path=imgs&per_page=1' --jq '.[0].sha' \
+              || echo "FETCH-FAILED homework images"
+          } | sha256sum | cut -c1-16)
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+          echo "Fingerprint: $hash"
+
+      # A scheduled run whose inputs match the last deployed fingerprint has nothing to publish.
+      - name: Check whether these sheets were already deployed
+        id: seen
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .sheets-deployed
+          key: sheets-deployed-${{ steps.sheets.outputs.hash }}
+          lookup-only: true
+
       - name: Setup Node.js
+        if: steps.seen.outputs.cache-hit != 'true'
         uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
+        if: steps.seen.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Build site with 11ty
+        if: steps.seen.outputs.cache-hit != 'true'
         run: npm run build
 
       # Notebook images (explanation plates, figures) live in the homeworks repo; serve them from
       # this site at /imgs/ so notebooks can link https://30124.williamtheisen.com/imgs/...
       - name: Check out homework images
+        if: steps.seen.outputs.cache-hit != 'true'
         uses: actions/checkout@v4
         with:
           repository: wtheisen/nd-cse-30124-homeworks
@@ -54,28 +92,46 @@ jobs:
           sparse-checkout-cone-mode: true
 
       - name: Copy homework images into the site
+        if: steps.seen.outputs.cache-hit != 'true'
         run: |
           rm -rf docs/imgs
           cp -R _homeworks/imgs docs/imgs
           test -s docs/imgs/homework10/plates/plate_01-1a_attention_context.png
 
       - name: Verify build output
+        if: steps.seen.outputs.cache-hit != 'true'
         run: bash scripts/verify_build.sh docs
 
       - name: Upload artifact
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        if: steps.seen.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./docs
 
+      - name: Mark for deploy
+        id: mark
+        if: steps.seen.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: echo "deploy=true" >> "$GITHUB_OUTPUT"
+
   deploy:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    needs: build
+    # Runs only when build uploaded a new site (always for pushes and manual runs; for scheduled
+    # checks, only when the sheets or homework images changed)
+    if: needs.build.outputs.deploy == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Remember the deployed sheets
+        run: echo "${{ needs.build.outputs.sheets_hash }}" > .sheets-deployed
+
+      - name: Save deployed fingerprint
+        uses: actions/cache/save@v4
+        with:
+          path: .sheets-deployed
+          key: sheets-deployed-${{ needs.build.outputs.sheets_hash }}
