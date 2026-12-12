@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="554" height="300" viewBox="0 0 554 300" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="554" height="300" viewBox="0 0 554 300" font-family="Arial, Helvetica, sans-serif" class="teaser-svg" role="img" aria-label="A fully connected neural network: inputs x1 to x4, five hidden layers, outputs y1 to y3">
+<style>html[data-theme="gruvbox-dark"] .teaser-svg line { stroke: #a89984; } html[data-theme="gruvbox-dark"] .teaser-svg text { fill: #ebdbb2; } html[data-theme="gruvbox-dark"] .teaser-svg circle { stroke: #1d2021; }</style>
 <line x1="57" y1="69.0" x2="131" y2="69.0" stroke="#333" stroke-width="0.8"/>
 <line x1="57" y1="69.0" x2="131" y2="123.0" stroke="#333" stroke-width="0.8"/>
 <line x1="57" y1="69.0" x2="131" y2="177.0" stroke="#333" stroke-width="0.8"/>
